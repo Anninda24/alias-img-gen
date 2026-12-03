@@ -580,7 +580,10 @@ export const BriefForm: React.FC<BriefFormProps> = ({
       if (onSavedSuccess) onSavedSuccess(res.data);
     } else {
       const detailObj = typeof res.data?.detail === 'object' ? res.data?.detail : undefined;
-      const errMsg = res.error || detailObj?.message || (typeof res.data?.detail === 'string' ? res.data.detail : 'Ad brief rejected by validation gate.');
+      let errMsg = res.error || detailObj?.message || (typeof res.data?.detail === 'string' ? res.data.detail : 'Ad brief rejected by validation gate.');
+      if (typeof errMsg === 'string' && (errMsg.includes('Failed to fetch') || errMsg.includes('NetworkError') || errMsg.includes('Failed to connect'))) {
+        errMsg = 'Backend server is offline. Please make sure the FastAPI server is running on http://localhost:8000.';
+      }
       setValidationError(typeof errMsg === 'string' ? errMsg : JSON.stringify(errMsg));
 
       const rep = detailObj?.report;
@@ -1166,7 +1169,13 @@ export const BriefForm: React.FC<BriefFormProps> = ({
         </div>
 
         {/* Action Controls */}
-        <div className="pt-2">
+        <div className="pt-2 space-y-3">
+          {validationError && (
+            <div className="p-3.5 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2 font-medium">
+              <AlertCircle className="h-4 w-4 text-rose-400 shrink-0" />
+              <span>{validationError}</span>
+            </div>
+          )}
           {savedBriefId && !isDirty ? (
             /* Completed Stage UI (Rule 8) */
             <div className="w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/30">

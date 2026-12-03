@@ -120,7 +120,8 @@ export async function authFetch(url: string, init: RequestInit = {}): Promise<Re
 
   let res = await fetch(url, { ...init, headers });
 
-  if (res.status === 401) {
+  const isTenantAuthError = res.status === 403 && (await res.clone().text().catch(() => '')).includes('not authorized for tenant');
+  if (res.status === 401 || isTenantAuthError) {
     clearAuthSession();
     const freshSession = await ensureFreshSession();
     if (freshSession?.access_token) {
